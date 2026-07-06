@@ -1,6 +1,3 @@
-import { redirect } from 'next/navigation'
-import { auth } from '@/lib/auth'
-import { headers } from 'next/headers'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
@@ -8,11 +5,8 @@ import { BarChart3, AlertTriangle, Users, Car, TrendingUp, Shield } from 'lucide
 import { getDashboardStats, getViolationTrendData } from '@/app/actions/analytics'
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) {
-    redirect('/sign-in')
-  }
-
+  const mockUser = { name: 'Officer Dashboard', role: 'admin' }
+  
   const stats = await getDashboardStats()
   const trendData = await getViolationTrendData(7)
 
@@ -33,20 +27,9 @@ export default async function DashboardPage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <p className="text-sm font-medium text-foreground">{session.user.name}</p>
-                <p className="text-xs text-muted-foreground capitalize">{session.user.role || 'Officer'}</p>
+                <p className="text-sm font-medium text-foreground">{mockUser.name}</p>
+                <p className="text-xs text-muted-foreground capitalize">{mockUser.role}</p>
               </div>
-              <form
-                action={async () => {
-                  'use server'
-                  await auth.api.signOut({ headers: await headers() })
-                  redirect('/sign-in')
-                }}
-              >
-                <Button type="submit" variant="ghost" size="sm">
-                  Sign Out
-                </Button>
-              </form>
             </div>
           </div>
         </div>
